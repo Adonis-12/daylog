@@ -3,3 +3,9 @@ export interface activity{
     date : string
     minutes : number
 }
+
+export interface summary{
+    title : string,
+    sessions : number
+    minutes : number | null
+}
