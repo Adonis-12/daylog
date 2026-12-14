@@ -24,7 +24,8 @@ export const addActivity = async (activity: activity): Promise<boolean> => {
   }
 };
 
-export const dailyLog = async (date: any): Promise<summary[]> => { //type will be fixed later when adding validation layer
+export const dailyLog = async (date: any): Promise<summary[]> => {
+  //type will be fixed later when adding validation layer
   const summary = prisma.$queryRaw<summary[]>`
   SELECT
     title,
