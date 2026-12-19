@@ -10,8 +10,15 @@ datasource db {
 model Activity {
   id      Int      @id @default(autoincrement())
   title   String
-  date    DateTime @db.Date @map("activity_date")
+  date    DateTime @map("activity_date") @db.Date
   minutes Int
 
   @@map("activities")
+}
+
+model Group {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(80)
+
+  @@map("groups")
 }

@@ -2,6 +2,7 @@
 import * as ActivityService from "./service.ts";
 import type { RequestHandler } from "express";
 console.log("here 2");
+
 export const getActivities: RequestHandler = async (req, res) => {
   const activities = await ActivityService.getActivities();
   return res.status(200).json({
@@ -9,6 +10,7 @@ export const getActivities: RequestHandler = async (req, res) => {
     data: activities,
   });
 };
+
 export const addActivity: RequestHandler = async (req, res) => {
   const data = await ActivityService.addActivity(req.body);
   if (data) {
