@@ -12,12 +12,12 @@ export const createGroup = async (name: string): Promise<Group> => {
   } catch (err) {
     throw new Error("Failed to create group");
   }
-}
-export const getGroups = async() : Promise<Group[]>=> {
-    try{
-        const groups = await prisma.group.findMany()
-        return groups
-    }catch(err){
-        throw new Error("Failed to get groups")
-    }
-}
+};
+export const getGroups = async (): Promise<Group[]> => {
+  try {
+    const groups = await prisma.group.findMany();
+    return groups;
+  } catch (err) {
+    throw new Error("Failed to get groups");
+  }
+};

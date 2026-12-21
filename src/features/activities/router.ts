@@ -7,5 +7,5 @@ const router = Router();
 
 router.get("/", ActivityController.getActivities);
 router.post("/", validate(activitySchema, "body"), ActivityController.addActivity);
-router.get("/daily",validate(dailyReportSchema,"query"), ActivityController.dailyLog);
+router.get("/daily", validate(dailyReportSchema, "query"), ActivityController.dailyLog);
 export default router;

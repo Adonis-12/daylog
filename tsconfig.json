@@ -10,10 +10,9 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "paths": {
-      "@features/*" : ["./src/features/*"],
-      "@shared/*" : ["./src/shared/*"]
+      "@features/*": ["./src/features/*"],
+      "@shared/*": ["./src/shared/*"]
     }
-
   },
   "include": ["src"]
 }

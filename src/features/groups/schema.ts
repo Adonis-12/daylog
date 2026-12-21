@@ -1,6 +1,5 @@
-import {z} from "zod"
+import { z } from "zod";
 
 export const groupSchema = z.object({
-    name : z.string().trim().min(1).max(100)
-})
-
+  name: z.string().trim().min(1).max(100),
+});

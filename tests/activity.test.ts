@@ -1,13 +1,7 @@
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterAll,
-} from "vitest";
+import { describe, it, expect, beforeEach, afterAll } from "vitest";
 
 import request from "supertest";
-import {app} from "../src/app.js";
+import { app } from "../src/app.js";
 import { prisma } from "../src/db/client.js";
 
 const URL = "/api/activity";
@@ -22,8 +16,7 @@ beforeEach(async () => {
   if (
     process.env.NODE_ENV !== "test" ||
     !process.env.DATABASE_URL ||
-    new globalThis.URL(process.env.DATABASE_URL)
-      .pathname !== "/daylog_test"
+    new globalThis.URL(process.env.DATABASE_URL).pathname !== "/daylog_test"
   ) {
     throw new Error("Unsafe test database");
   }
@@ -37,9 +30,7 @@ afterAll(async () => {
 
 describe("POST /activity", () => {
   it("creates a valid activity", async () => {
-    const res = await request(app)
-      .post(URL)
-      .send(activity);
+    const res = await request(app).post(URL).send(activity);
 
     expect(res.status).toBe(201);
     expect(await prisma.activity.count()).toBe(1);
@@ -99,9 +90,7 @@ describe("GET /activity/daily", () => {
       ],
     });
 
-    const res = await request(app)
-      .get(`${URL}/daily`)
-      .query({ date: activity.date });
+    const res = await request(app).get(`${URL}/daily`).query({ date: activity.date });
 
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([
@@ -122,26 +111,21 @@ describe("GET /activity/daily", () => {
       },
     });
 
-    const res = await request(app)
-      .get(`${URL}/daily`)
-      .query({ date: activity.date });
+    const res = await request(app).get(`${URL}/daily`).query({ date: activity.date });
 
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([]);
   });
 
   it("returns an empty summary without activities", async () => {
-    const res = await request(app)
-      .get(`${URL}/daily`)
-      .query({ date: activity.date });
+    const res = await request(app).get(`${URL}/daily`).query({ date: activity.date });
 
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([]);
   });
 
   it("rejects a missing date", async () => {
-    const res = await request(app)
-      .get(`${URL}/daily`);
+    const res = await request(app).get(`${URL}/daily`);
 
     expect(res.status).toBe(400);
   });
