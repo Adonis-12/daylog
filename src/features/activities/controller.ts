@@ -12,7 +12,7 @@ export const getActivities: RequestHandler = async (req, res) => {
 };
 
 export const addActivity: RequestHandler = async (req, res) => {
-  const data = await ActivityService.addActivity(req.body);
+  const data = await ActivityService.addActivity(res.locals.validated.body);
   if (data) {
     return res.status(201).json({
       success: "ok",
@@ -25,7 +25,7 @@ export const addActivity: RequestHandler = async (req, res) => {
 };
 
 export const dailyLog: RequestHandler = async (req, res) => {
-  const date: any = req.query.date;
+  const date: any = res.locals.validated.query.date;
   const summary = await ActivityService.dailyLog(new Date(date));
   res.status(200).json({
     success: "ok",

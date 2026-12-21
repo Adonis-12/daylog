@@ -8,7 +8,12 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    "paths": {
+      "@features/*" : ["./src/features/*"],
+      "@shared/*" : ["./src/shared/*"]
+    }
+
   },
   "include": ["src"]
 }

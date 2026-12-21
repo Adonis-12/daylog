@@ -1,0 +1,9 @@
+import {z} from "zod"
+export const activitySchema = z.object({
+    title : z.string().trim().min(1).max(100),
+    date : z.iso.date(),
+    minutes : z.number().int().positive()
+})
+export const dailyReportSchema = z.object({
+    date : z.iso.date()
+})
