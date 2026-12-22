@@ -1,7 +1,8 @@
-export interface activity {
-  title: string;
-  date: string;
-  minutes: number;
+export interface partialActivity {
+  id : number;
+  title?: string;
+  date?: Date;
+  minutes?: number;
 }
 
 export interface summary {
@@ -9,3 +10,5 @@ export interface summary {
   sessions: number;
   minutes: number | null;
 }
+
+

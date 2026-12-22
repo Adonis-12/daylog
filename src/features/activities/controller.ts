@@ -1,6 +1,7 @@
 // import { Activity } from "@prisma/client"
 import * as ActivityService from "./service.ts";
 import type { RequestHandler } from "express";
+import { partialActivity } from "./types.js";
 console.log("here 2");
 
 export const getActivities: RequestHandler = async (req, res) => {
@@ -32,3 +33,18 @@ export const dailyLog: RequestHandler = async (req, res) => {
     data: summary,
   });
 };
+
+export const upadteactivity : RequestHandler = async(req,res) => {
+  const {params : {id}, body} = res.locals.validated
+  const updatedActivity = await ActivityService.updateActivity(id,body)
+  return res.status(201).json({
+    success : true ,
+    data : updatedActivity
+  })
+}
+
+export const deleteActivity : RequestHandler = async(req, res) => {
+  const {id} = res.locals.validated.params
+  await ActivityService.deleteActivity(id)
+  return res.status(204).send()
+}
