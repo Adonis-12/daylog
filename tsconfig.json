@@ -11,7 +11,8 @@
     "rewriteRelativeImportExtensions": true,
     "paths": {
       "@features/*": ["./src/features/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@src/*" : ["./src/*"]
     }
   },
   "include": ["src"]
