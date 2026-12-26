@@ -1,50 +1,50 @@
-// import { Activity } from "@prisma/client"
+import { SuccessResponse } from "@shared/responses/SuccessResponse.js";
+import type { ValidatedHandler } from "@shared/middlewares/types.js";
+import type {
+  ActivityParams,
+  CreateActivityInput,
+  ReportQuery,
+  UpdateActivityInput,
+} from "./schema.js";
 import * as ActivityService from "./service.ts";
 import type { RequestHandler } from "express";
-import { partialActivity } from "./types.js";
-console.log("here 2");
 
-export const getActivities: RequestHandler = async (req, res) => {
+export const getActivities: RequestHandler = async (_req, res) => {
   const activities = await ActivityService.getActivities();
-  return res.status(200).json({
-    message: "success",
-    data: activities,
-  });
+  res.status(200).json(new SuccessResponse(activities));
 };
 
-export const addActivity: RequestHandler = async (req, res) => {
+export const addActivity: ValidatedHandler<{ body: CreateActivityInput }> = async (_req, res) => {
   const data = await ActivityService.addActivity(res.locals.validated.body);
-  if (data) {
-    return res.status(201).json({
-      success: "ok",
-    });
-  } else {
-    return res.status(400).json({
-      message: "Failed to create activity",
-    });
-  }
+  res.status(201).json(new SuccessResponse(data));
 };
 
-export const dailyLog: RequestHandler = async (req, res) => {
-  const date: any = res.locals.validated.query.date;
+export const dailyLog: ValidatedHandler<{ query: ReportQuery }> = async (_req, res) => {
+  const date = res.locals.validated.query.date;
   const summary = await ActivityService.dailyLog(new Date(date));
-  res.status(200).json({
-    success: "ok",
-    data: summary,
-  });
+  res.status(200).json(new SuccessResponse(summary));
 };
 
-export const upadteactivity : RequestHandler = async(req,res) => {
-  const {params : {id}, body} = res.locals.validated
-  const updatedActivity = await ActivityService.updateActivity(id,body)
-  return res.status(201).json({
-    success : true ,
-    data : updatedActivity
-  })
-}
+export const updateActivity: ValidatedHandler<{
+  params: ActivityParams;
+  body: UpdateActivityInput;
+}> = async (_req, res) => {
+  const {
+    params: { id },
+    body,
+  } = res.locals.validated;
+  const updatedActivity = await ActivityService.updateActivity(id, body);
+  res.status(200).json(new SuccessResponse(updatedActivity));
+};
 
-export const deleteActivity : RequestHandler = async(req, res) => {
-  const {id} = res.locals.validated.params
-  await ActivityService.deleteActivity(id)
-  return res.status(204).send()
-}
+export const deleteActivity: ValidatedHandler<{ params: ActivityParams }> = async (_req, res) => {
+  const { id } = res.locals.validated.params;
+  await ActivityService.deleteActivity(id);
+  res.status(204).send();
+};
+
+export const weeklyReport: ValidatedHandler<{ query: ReportQuery }> = async (_req, res) => {
+  const { date } = res.locals.validated.query;
+  const report = await ActivityService.getWeeklyReport(new Date(date));
+  res.status(200).json(new SuccessResponse(report));
+};

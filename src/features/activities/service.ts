@@ -1,77 +1,55 @@
-import { Activity } from "@prisma/client";
+import { Prisma, type Activity } from "@prisma/client";
+import { AppError } from "../../shared/errors/AppError.js";
 import { prisma } from "../../db/client.ts";
-import type { PartialActivity, Summary,WeeklyActivity, WeeklyReport  } from "./types.d.ts";
+import type { Summary, WeeklyActivity, WeeklyReport } from "./types.d.ts";
 import { getStartOfWeek, getEndOfWeek, generateWeekDays } from "@src/utils/date.utils.js";
+import type { CreateActivityInput, UpdateActivityInput } from "./schema.ts";
 
 export const getActivities = async (): Promise<Activity[]> => {
-  console.log("here3");
-  const activities = await prisma.activity.findMany();
-  return activities;
+  return prisma.activity.findMany();
 };
 
-export const addActivity = async (activity: Activity): Promise<Activity> => {
-  try {
-    const result = await prisma.activity.create({
-      data: {
-        title: activity.title,
-        date: new Date(`${activity.date}T00:00:00.000Z`),
-        minutes: activity.minutes,
-      },
-    });
-    return result;
-  } catch (err) {
-    throw new Error("Failed to create activity");
-  }
+export const addActivity = async (activity: CreateActivityInput): Promise<Activity> => {
+  return prisma.activity.create({
+    data: { ...activity, date: new Date(activity.date) },
+  });
 };
 
 export const dailyLog = async (date: Date): Promise<Summary[]> => {
-  //type will be fixed later when adding validation layer
-  const summary = prisma.$queryRaw<Summary[]>`
+  return prisma.$queryRaw<Summary[]>`
   SELECT
     title,
     COUNT(*)::int AS sessions,
-    COALESCE(SUM(minutes)::int,0) AS "totalMinutes"
+    COALESCE(SUM(minutes)::double precision,0) AS "totalMinutes"
   FROM activities
   WHERE  activity_date = ${date}::date
   GROUP BY title
   ORDER BY title
 `;
-
-  return summary;
 };
 
-export const updateActivity = async (id: number, activity: PartialActivity): Promise<Activity> => {
-  try {
-    const { date, ...rest } = activity;
-    const result = await prisma.activity.update({
-      where: {
-        id: id,
-      },
-      data: {
-        ...rest,
-        ...(date && { date: new Date(date) }),
-      },
-    });
-    return result;
-  } catch (err: any) {
-    console.log(err);
-    throw new Error("Failed to update activity");
+function handleActivityWriteError(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+    throw new AppError(404, "ActivityNotFound", "Activity not found");
   }
+  throw error;
+}
+
+export const updateActivity = async (
+  id: number,
+  activity: UpdateActivityInput,
+): Promise<Activity> => {
+  const { date, ...rest } = activity;
+  return prisma.activity
+    .update({
+      where: { id },
+      data: { ...rest, ...(date && { date: new Date(date) }) },
+    })
+    .catch(handleActivityWriteError);
 };
 
-export const deleteActivity = async (id: number): Promise<Activity | undefined> => {
-  try {
-    const result = await prisma.activity.delete({
-      where: {
-        id: id,
-      },
-    });
-    return result;
-  } catch (err: any) {
-    if (err.code == "P2025") {
-      throw new Error(`Activity with id ${id} doesn't exists`);
-    }
-  }
+export const deleteActivity = async (id: number): Promise<Activity> => {
+  return prisma.activity.delete({ where: { id } }).catch(handleActivityWriteError);
 };
 
 export const getWeeklyReport = async (date: Date): Promise<WeeklyReport> => {
@@ -81,45 +59,35 @@ export const getWeeklyReport = async (date: Date): Promise<WeeklyReport> => {
     SELECT
             activity_date,
             COUNT(*)::int AS total_sessions,
-            SUM(minutes)::int AS total_minutes
-        FROM activity
-        WHERE date BETWEEN ${startDate}::date AND ${endDate}::date
+            SUM(minutes)::double precision AS total_minutes
+        FROM activities
+        WHERE activity_date BETWEEN ${startDate}::date AND ${endDate}::date
         GROUP BY activity_date
-        ORDER BY activity_date
     `;
-  const weeklyReport = generateWeeklyReport(startDate,endDate,result)
-  return weeklyReport;
+  return generateWeeklyReport(startDate, endDate, result);
 };
 
-const generateWeeklyReport = (startDate:Date, endDate : Date,weeklyActivity: WeeklyActivity[]) => {
-    const weekDays = generateWeekDays(startDate);
-    const activityMap = new Map(
-      weeklyActivity.map((activity) => [
-        activity.activity_date?.toISOString().slice(0, 10),
-        {
-          sessions: activity.total_sessions,
-          minutes: activity.total_minutes,
-        },
-      ]),
-    );
-    const report = {
-      startDate: startDate.toISOString().slice(0, 10),
-      endDate: endDate.toISOString().slice(0, 10),
-      totalMinutes: weeklyActivity.reduce((acc: number, curr: WeeklyActivity) => {
-        return acc + curr.total_minutes;
-      }, 0),
-      totalSessions: weeklyActivity.reduce((acc: number, curr: WeeklyActivity) => {
-        return acc + curr.total_sessions;
-      }, 0),
-      dailyBreakdown: weekDays.map((day) => {
-        const date = day.toISOString().slice(0,10)
-        const activity = activityMap.get(date);
-        return {
-          date,
-          sessions : activity?.sessions ?? 0,
-          minutes : activity?.minutes ?? 0
-        }
-      }),
-    };
-    return report
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function generateWeeklyReport(
+  startDate: Date,
+  endDate: Date,
+  rows: WeeklyActivity[],
+): WeeklyReport {
+  const byDate = new Map(rows.map((row) => [formatDate(row.activity_date), row]));
+  const dailyBreakdown = generateWeekDays(startDate).map((day) => {
+    const date = formatDate(day);
+    const row = byDate.get(date);
+    return { date, sessions: row?.total_sessions ?? 0, minutes: row?.total_minutes ?? 0 };
+  });
+
+  return {
+    startDate: formatDate(startDate),
+    endDate: formatDate(endDate),
+    totalMinutes: dailyBreakdown.reduce((sum, day) => sum + day.minutes, 0),
+    totalSessions: dailyBreakdown.reduce((sum, day) => sum + day.sessions, 0),
+    dailyBreakdown,
   };
+}
