@@ -1,7 +1,7 @@
-import type { source } from "./types.js";
-import { ZodType } from "zod";
-import { Request, Response, NextFunction } from "express";
-const validate = (schema: ZodType, source: source = "body") => {
+import type { ValidationSource } from "./types.js";
+import type { ZodType } from "zod";
+import type { Request, Response, NextFunction } from "express";
+const validate = (schema: ZodType, source: ValidationSource = "body") => {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req[source]);
     if (!result.success) {
