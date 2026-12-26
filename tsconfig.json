@@ -3,6 +3,8 @@
     "target": "ES2022",
     "module": "NodeNext",
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "rootDir": "src",
     "outDir": "dist",
     "esModuleInterop": true,
@@ -12,7 +14,7 @@
     "paths": {
       "@features/*": ["./src/features/*"],
       "@shared/*": ["./src/shared/*"],
-      "@src/*" : ["./src/*"]
+      "@src/*": ["./src/*"]
     }
   },
   "include": ["src"]
