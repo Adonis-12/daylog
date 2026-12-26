@@ -13,6 +13,7 @@ model Activity {
   date    DateTime @map("activity_date") @db.Date
   minutes Int
 
+  @@index([date])
   @@map("activities")
 }
 
