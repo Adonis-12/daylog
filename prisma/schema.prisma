@@ -19,7 +19,7 @@ model Activity {
 
 model Group {
   id   Int    @id @default(autoincrement())
-  name String @db.VarChar(80)
+  name String @db.Text
 
   @@map("groups")
 }
