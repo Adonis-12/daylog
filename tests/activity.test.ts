@@ -195,6 +195,8 @@ describe("GET /activity/weekly", () => {
     expect(await getReport("2026-12-23")).toEqual({
       startDate: "2026-12-21",
       endDate: "2026-12-27",
+      activeDays: 0,
+      mostProductiveDay: null,
       totalSessions: 0,
       totalMinutes: 0,
       dailyBreakdown: dates.map((date) => day(date)),
@@ -227,6 +229,8 @@ describe("GET /activity/weekly", () => {
     expect(await getReport("2027-01-01")).toEqual({
       startDate: "2026-12-28",
       endDate: "2027-01-03",
+      activeDays: 2,
+      mostProductiveDay: { date: "2027-01-01", minutes: 35, sessions: 1 },
       totalSessions: 2,
       totalMinutes: 55,
       dailyBreakdown: [

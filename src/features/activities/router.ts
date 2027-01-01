@@ -9,6 +9,7 @@ router.get("/", ActivityController.getActivities);
 router.post("/", validate(activitySchema, "body"), ActivityController.addActivity);
 router.get("/daily", validate(reportDateSchema, "query"), ActivityController.dailyLog);
 router.get("/weekly", validate(reportDateSchema, "query"), ActivityController.weeklyReport);
+router.get("/monthly", validate(reportDateSchema, "query"), ActivityController.monthlyReport);
 router.patch(
   "/:id",
   validate(idSchema, "params"),

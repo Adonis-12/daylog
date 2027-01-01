@@ -3,7 +3,7 @@ export interface Summary {
   sessions: number;
   totalMinutes: number;
 }
-export interface WeeklyActivity {
+export interface DailyActivityTotals {
   activity_date: Date;
   total_sessions: number;
   total_minutes: number;
@@ -14,10 +14,12 @@ export interface Breakdown {
   minutes: number;
   sessions: number;
 }
-export interface WeeklyReport {
+export interface ActivityReport {
   startDate: string;
   endDate: string;
   totalSessions: number;
   totalMinutes: number;
+  activeDays: number;
+  mostProductiveDay: Breakdown | null;
   dailyBreakdown: Breakdown[];
 }

@@ -48,3 +48,9 @@ export const weeklyReport: ValidatedHandler<{ query: ReportQuery }> = async (_re
   const report = await ActivityService.getWeeklyReport(new Date(date));
   res.status(200).json(new SuccessResponse(report));
 };
+
+export const monthlyReport: ValidatedHandler<{ query: ReportQuery }> = async (_req, res) => {
+  const { date } = res.locals.validated.query;
+  const report = await ActivityService.getMonthlyReport(new Date(date));
+  res.status(200).json(new SuccessResponse(report));
+};

@@ -20,3 +20,27 @@ export const generateWeekDays = (startDate: Date): Date[] => {
   }
   return dates;
 };
+
+export const getStartOfMonth = (date : Date) => {
+    const startDay = structuredClone(date)
+    startDay.setUTCDate(1)
+    startDay.setUTCHours(0,0,0,0)
+    return startDay
+}
+
+export const getEndOfMonth = (date : Date) => {
+  const end = structuredClone(date)
+  end.setUTCMonth(end.getUTCMonth() + 1, 0)
+  end.setUTCHours(23,59,59,999)
+  return end
+}
+
+export const generateMonthDays = (date: Date): Date[] => {
+  const start = getStartOfMonth(date);
+  const daysInMonth = getEndOfMonth(date).getUTCDate();
+  return Array.from({ length: daysInMonth }, (_, index) => {
+    const day = new Date(start);
+    day.setUTCDate(index + 1);
+    return day;
+  });
+};
